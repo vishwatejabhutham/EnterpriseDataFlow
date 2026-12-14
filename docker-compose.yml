@@ -1,34 +1,7 @@
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: edf-postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-ecommerce_db}
-      POSTGRES_USER: ${POSTGRES_USER:-edf_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_dev}
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
-    command:
-      - "postgres"
-      - "-c"
-      - "wal_level=logical"
-      - "-c"
-      - "max_wal_senders=4"
-      - "-c"
-      - "max_replication_slots=4"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-edf_user} -d ${POSTGRES_DB:-ecommerce_db}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   kafka:
     image: apache/kafka:3.7.1
     container_name: edf-kafka
-    profiles: ["streaming", "cdc", "full"]
     restart: unless-stopped
     ports:
       - "9092:9092"
@@ -54,7 +27,6 @@ services:
   schema-registry:
     image: confluentinc/cp-schema-registry:7.7.1
     container_name: edf-schema-registry
-    profiles: ["streaming", "cdc", "full"]
     depends_on:
       kafka:
         condition: service_healthy
@@ -65,25 +37,25 @@ services:
       SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: kafka:29092
       SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
 
-  debezium-connect:
-    image: quay.io/debezium/connect:2.7
-    container_name: edf-debezium-connect
-    profiles: ["cdc", "full"]
-    depends_on:
-      postgres:
-        condition: service_healthy
-      kafka:
-        condition: service_healthy
-    ports:
-      - "8083:8083"
+  # Optional supporting metadata/watermark & Airflow state database (not primary commerce source)
+  postgres-metadata:
+    image: postgres:16-alpine
+    container_name: edf-postgres-metadata
+    profiles: ["metadata", "full"]
+    restart: unless-stopped
     environment:
-      BOOTSTRAP_SERVERS: kafka:29092
-      GROUP_ID: edf-connect-group
-      CONFIG_STORAGE_TOPIC: _connect_configs
-      OFFSET_STORAGE_TOPIC: _connect_offsets
-      STATUS_STORAGE_TOPIC: _connect_status
-      KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
-      VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      POSTGRES_DB: ${POSTGRES_DB:-edf_metadata}
+      POSTGRES_USER: ${POSTGRES_USER:-edf_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_dev}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_metadata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-edf_user} -d ${POSTGRES_DB:-edf_metadata}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   prometheus:
     image: prom/prometheus:v2.55.1
@@ -109,6 +81,6 @@ services:
       - grafana_data:/var/lib/grafana
 
 volumes:
-  postgres_data:
+  postgres_metadata:
   prometheus_data:
   grafana_data:

@@ -1,4 +1,4 @@
-"""Phase 0 verification tests: repository layout, configuration, and tooling."""
+"""Phase 0 verification tests: realigned repository layout, configuration, and ADR."""
 
 from pathlib import Path
 
@@ -10,18 +10,20 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 
 def test_required_directories_exist() -> None:
     expected_dirs = [
-        "ingestion/api",
+        "ingestion/shopify",
+        "ingestion/stripe",
+        "ingestion/ga4",
         "ingestion/batch",
-        "ingestion/database",
+        "ingestion/common",
+        "webhooks/fastapi_app",
         "kafka/producers",
         "kafka/consumers",
-        "kafka/topics",
         "kafka/schemas",
-        "cdc/debezium",
-        "cdc/processing",
+        "kafka/topics",
+        "streaming/clickstream",
+        "streaming/event_simulator",
         "spark/batch",
         "spark/streaming",
-        "spark/transformations",
         "spark/common",
         "databricks/notebooks",
         "databricks/jobs",
@@ -47,14 +49,13 @@ def test_required_directories_exist() -> None:
         "docs/setup",
         "docs/data_dictionary",
         "docs/operations",
-        "docs/benchmarks",
         ".github/workflows",
     ]
     missing = [d for d in expected_dirs if not (ROOT_DIR / d).is_dir()]
     assert not missing, f"Missing expected directories: {missing}"
 
 
-def test_required_root_files_exist() -> None:
+def test_required_root_and_doc_files_exist() -> None:
     expected_files = [
         ".env.example",
         ".gitignore",
@@ -63,23 +64,32 @@ def test_required_root_files_exist() -> None:
         "requirements.txt",
         "pyproject.toml",
         "docs/setup/environment_setup.md",
+        "docs/architecture/adr-001-source-architecture.md",
     ]
     missing = [f for f in expected_files if not (ROOT_DIR / f).is_file()]
     assert not missing, f"Missing expected files: {missing}"
 
 
-def test_env_example_contains_core_keys() -> None:
+def test_env_example_contains_new_source_and_kafka_keys() -> None:
     env_vars = dotenv_values(ROOT_DIR / ".env.example")
     required_keys = {
         "ENV",
-        "POSTGRES_HOST",
-        "POSTGRES_PORT",
-        "POSTGRES_DB",
-        "POSTGRES_USER",
-        "POSTGRES_PASSWORD",
+        "SHOPIFY_STORE_DOMAIN",
+        "SHOPIFY_ACCESS_TOKEN",
+        "SHOPIFY_WEBHOOK_SECRET",
+        "STRIPE_API_KEY",
+        "STRIPE_WEBHOOK_SECRET",
+        "GA4_PROPERTY_ID",
+        "GA4_BIGQUERY_DATASET",
+        "WEBHOOK_PORT",
         "KAFKA_BOOTSTRAP_SERVERS",
         "KAFKA_SCHEMA_REGISTRY_URL",
-        "DEBEZIUM_CONNECT_URL",
+        "KAFKA_TOPIC_ORDERS",
+        "KAFKA_TOPIC_PAYMENTS",
+        "KAFKA_TOPIC_PRODUCTS",
+        "KAFKA_TOPIC_WEB_EVENTS",
+        "KAFKA_TOPIC_CART_EVENTS",
+        "KAFKA_TOPIC_DLQ",
         "SPARK_MASTER",
         "ADLS_CONTAINER_NAME",
     }
@@ -87,24 +97,21 @@ def test_env_example_contains_core_keys() -> None:
     assert not missing, f"Missing keys in .env.example: {missing}"
 
 
-def test_docker_compose_is_valid_yaml_with_core_services() -> None:
+def test_docker_compose_is_valid_yaml_with_expected_services() -> None:
     compose_path = ROOT_DIR / "docker-compose.yml"
     data = yaml.safe_load(compose_path.read_text(encoding="utf-8"))
     assert isinstance(data, dict)
     services = data.get("services", {})
     expected_services = (
-        "postgres",
         "kafka",
         "schema-registry",
-        "debezium-connect",
+        "postgres-metadata",
         "prometheus",
         "grafana",
     )
     for svc in expected_services:
         assert svc in services, f"Missing service '{svc}' in docker-compose.yml"
-
-    pg_cmd = " ".join(services["postgres"].get("command", []))
-    assert "wal_level=logical" in pg_cmd
+    assert "debezium-connect" not in services
 
 
 def test_gitignore_excludes_secrets_and_venv() -> None:

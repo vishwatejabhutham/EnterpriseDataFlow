@@ -5,52 +5,37 @@
 | Component | Target Version | Notes |
 |---|---|---|
 | Python | 3.12.x | Verified with `.venv` on macOS Apple Silicon |
-| Java (for Spark) | OpenJDK 17 | Required for Apache Spark 3.5.x |
-| Apache Spark | 3.5.x + Delta Lake 3.2.x | Phase 6+ |
-| PostgreSQL | 16 (Docker `postgres:16-alpine`) | Configured with `wal_level=logical` for Phase 5 CDC |
+| FastAPI / Uvicorn | 0.115.5 / 0.32.1 | Phase 3 webhook receiver |
 | Apache Kafka | 3.7.1 (KRaft mode) | Single-node broker without ZooKeeper |
-| Confluent Schema Registry | 7.7.1 | Avro / JSON Schema validation |
-| Debezium Connect | 2.7 | PostgreSQL logical replication connector |
-| Prometheus / Grafana | 2.55.1 / 11.3.0 | Phase 13 observability |
+| Confluent Schema Registry | 7.7.1 | Event contract & compatibility checks |
+| Java (for Spark) | OpenJDK 17 | Required for Apache Spark 3.5.x (Phase 6+) |
+| Apache Spark | 3.5.x + Delta Lake 3.2.x | Phase 6+ batch & Structured Streaming |
+| PostgreSQL (optional) | 16 (`postgres:16-alpine`) | Metadata/watermarks/Airflow state (`metadata` profile) |
+| Prometheus / Grafana | 2.55.1 / 11.3.0 | Phase 12 observability (`monitoring` profile) |
 
 ## 2. Local Tool Installation (macOS / Homebrew)
 
-Already verified in workspace:
+Verified on this machine:
 - `Python 3.12.4`
 - `Git 2.50.1`
 - `Homebrew` (`/opt/homebrew/bin/brew`)
 
-Install remaining local tools when ready for containers, CLI database access, and Spark:
+Install remaining local tools when ready for containers and PySpark:
 
 ```bash
 # 1. Docker Desktop (provides `docker` and `docker compose`)
 brew install --cask docker
 
-# 2. PostgreSQL client tools (`psql`) or full local server
-brew install libpq
-brew link --force libpq
-
-# 3. Java 17 (required for Phase 6 PySpark)
+# 2. Java 17 (required for Phase 6 PySpark)
 brew install openjdk@17
 echo 'export PATH="/opt/homebrew/opt/openjdk@17/bin:$PATH"' >> ~/.zshrc
-
-# 4. Database GUI (optional: DBeaver or pgAdmin)
-brew install --cask dbeaver-community
 ```
 
-## 3. Cloud & External Accounts Checklist
+## 3. External Sandbox / Cloud Accounts Checklist
 
-Before reaching Phases 7, 14, and 15, prepare accounts for:
-- **GitHub**: Remote repository `EnterpriseDataFlow` + GitHub Actions
-- **Microsoft Azure**: Resource Group, ADLS Gen2 Storage Account, Budget Alerts
-- **Azure Databricks**: Workspace + Unity Catalog + Personal Access Token / Service Principal
-- **Power BI Desktop**: Windows VM / Power BI Service for Phase 15 dashboards
-
-## 4. Verifying Your Local Setup
-
-```bash
-source .venv/bin/activate
-python --version
-git --version
-pytest -v
-```
+For Phases 1–3 and 7–13:
+- **Shopify Partner / Development Store**: Admin API access token + Webhook signing secret (test data only).
+- **Stripe Account (Test Mode)**: `sk_test_*` API key + `whsec_*` webhook secret.
+- **Google Analytics 4 + BigQuery**: GA4 property linked to BigQuery export + least-privilege GCP service account (optional if scoped later).
+- **Microsoft Azure & Databricks**: Resource Group, ADLS Gen2 storage account, Azure Databricks workspace, budget alerts.
+- **GitHub & Power BI Desktop**: Remote Git repository + GitHub Actions + Power BI Desktop.
