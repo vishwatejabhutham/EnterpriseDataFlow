@@ -1,0 +1,22 @@
+{
+  "id": "evt_3QxTestPayment1",
+  "object": "event",
+  "type": "payment_intent.succeeded",
+  "created": 1797244200,
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "pi_3QxTestPayment1",
+      "object": "payment_intent",
+      "amount": 499900,
+      "currency": "inr",
+      "status": "succeeded",
+      "created": 1797244195,
+      "payment_method_types": ["card"],
+      "metadata": {
+        "order_id": "5849123401"
+      },
+      "last_payment_error": null
+    }
+  }
+}

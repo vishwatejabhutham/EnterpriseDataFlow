@@ -75,6 +75,8 @@ def test_env_example_contains_new_source_and_kafka_keys() -> None:
     required_keys = {
         "ENV",
         "SHOPIFY_STORE_DOMAIN",
+        "SHOPIFY_CLIENT_ID",
+        "SHOPIFY_CLIENT_SECRET",
         "SHOPIFY_ACCESS_TOKEN",
         "SHOPIFY_WEBHOOK_SECRET",
         "STRIPE_API_KEY",

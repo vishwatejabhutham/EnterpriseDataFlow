@@ -1,0 +1,128 @@
+{
+  "$defs": {
+    "EventSource": {
+      "description": "Supported upstream data sources.",
+      "enum": [
+        "shopify",
+        "stripe",
+        "ga4",
+        "storefront"
+      ],
+      "title": "EventSource",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Normalized event envelope (Section 5.1) wrapping source-specific payloads.\n\nRaw source payloads are preserved for Bronze, while normalized attributes\nenable consistent routing, partitioning, and deduplication across Kafka and Spark.",
+  "properties": {
+    "event_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[A-Z0-9_]+$",
+      "title": "Event Type",
+      "type": "string"
+    },
+    "event_timestamp": {
+      "format": "date-time",
+      "title": "Event Timestamp",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/EventSource"
+    },
+    "schema_version": {
+      "default": "1.0",
+      "pattern": "^\\d+\\.\\d+$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "entity_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Entity Id",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "description": "Contract for `commerce.orders` topic payloads.",
+      "properties": {
+        "order_id": {
+          "minLength": 1,
+          "title": "Order Id",
+          "type": "string"
+        },
+        "customer_id": {
+          "minLength": 1,
+          "title": "Customer Id",
+          "type": "string"
+        },
+        "order_status": {
+          "minLength": 1,
+          "title": "Order Status",
+          "type": "string"
+        },
+        "currency": {
+          "title": "Currency",
+          "type": "string"
+        },
+        "total_amount": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Total Amount"
+        },
+        "item_count": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Item Count",
+          "type": "integer"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updated At"
+        }
+      },
+      "required": [
+        "order_id",
+        "customer_id",
+        "order_status",
+        "currency",
+        "total_amount"
+      ],
+      "title": "OrderEventPayload",
+      "type": "object"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "event_timestamp",
+    "source",
+    "entity_id",
+    "payload"
+  ],
+  "title": "EnterpriseDataFlow.commerce.orders.v1",
+  "type": "object",
+  "$id": "https://enterprisedataflow.local/schemas/commerce.orders.v1.json"
+}

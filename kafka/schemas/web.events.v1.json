@@ -1,0 +1,127 @@
+{
+  "$defs": {
+    "EventSource": {
+      "description": "Supported upstream data sources.",
+      "enum": [
+        "shopify",
+        "stripe",
+        "ga4",
+        "storefront"
+      ],
+      "title": "EventSource",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Normalized event envelope (Section 5.1) wrapping source-specific payloads.\n\nRaw source payloads are preserved for Bronze, while normalized attributes\nenable consistent routing, partitioning, and deduplication across Kafka and Spark.",
+  "properties": {
+    "event_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[A-Z0-9_]+$",
+      "title": "Event Type",
+      "type": "string"
+    },
+    "event_timestamp": {
+      "format": "date-time",
+      "title": "Event Timestamp",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/EventSource"
+    },
+    "schema_version": {
+      "default": "1.0",
+      "pattern": "^\\d+\\.\\d+$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "entity_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Entity Id",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "description": "Contract for `web.events` topic payloads.",
+      "properties": {
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "anonymous_id": {
+          "minLength": 1,
+          "title": "Anonymous Id",
+          "type": "string"
+        },
+        "customer_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Customer Id"
+        },
+        "page_url": {
+          "minLength": 1,
+          "title": "Page Url",
+          "type": "string"
+        },
+        "product_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Id"
+        },
+        "search_query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Search Query"
+        }
+      },
+      "required": [
+        "session_id",
+        "anonymous_id",
+        "page_url"
+      ],
+      "title": "WebEventPayload",
+      "type": "object"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "event_timestamp",
+    "source",
+    "entity_id",
+    "payload"
+  ],
+  "title": "EnterpriseDataFlow.web.events.v1",
+  "type": "object",
+  "$id": "https://enterprisedataflow.local/schemas/web.events.v1.json"
+}

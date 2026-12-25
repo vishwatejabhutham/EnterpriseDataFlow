@@ -76,7 +76,7 @@ See [Environment Setup Guide](docs/setup/environment_setup.md) for tool installa
 ## Implementation Roadmap
 
 - [x] **Phase 0**: Requirements, repository, local environment, ADR
-- [ ] **Phase 1**: Source access and data contracts (Shopify, Stripe, GA4, clickstream)
+- [x] **Phase 1**: Source access and data contracts (Shopify, Stripe, GA4, clickstream)
 - [ ] **Phase 2**: Python API batch ingestion (Shopify & Stripe)
 - [ ] **Phase 3**: FastAPI webhook receiver
 - [ ] **Phase 4**: Kafka and Schema Registry

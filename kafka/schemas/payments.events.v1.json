@@ -1,0 +1,133 @@
+{
+  "$defs": {
+    "EventSource": {
+      "description": "Supported upstream data sources.",
+      "enum": [
+        "shopify",
+        "stripe",
+        "ga4",
+        "storefront"
+      ],
+      "title": "EventSource",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Normalized event envelope (Section 5.1) wrapping source-specific payloads.\n\nRaw source payloads are preserved for Bronze, while normalized attributes\nenable consistent routing, partitioning, and deduplication across Kafka and Spark.",
+  "properties": {
+    "event_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[A-Z0-9_]+$",
+      "title": "Event Type",
+      "type": "string"
+    },
+    "event_timestamp": {
+      "format": "date-time",
+      "title": "Event Timestamp",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/EventSource"
+    },
+    "schema_version": {
+      "default": "1.0",
+      "pattern": "^\\d+\\.\\d+$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "entity_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Entity Id",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "description": "Contract for `payments.events` topic payloads.",
+      "properties": {
+        "payment_id": {
+          "minLength": 1,
+          "title": "Payment Id",
+          "type": "string"
+        },
+        "order_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Order Id"
+        },
+        "payment_method": {
+          "minLength": 1,
+          "title": "Payment Method",
+          "type": "string"
+        },
+        "payment_status": {
+          "minLength": 1,
+          "title": "Payment Status",
+          "type": "string"
+        },
+        "currency": {
+          "title": "Currency",
+          "type": "string"
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Amount"
+        },
+        "failure_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Failure Reason"
+        }
+      },
+      "required": [
+        "payment_id",
+        "payment_method",
+        "payment_status",
+        "currency",
+        "amount"
+      ],
+      "title": "PaymentEventPayload",
+      "type": "object"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "event_timestamp",
+    "source",
+    "entity_id",
+    "payload"
+  ],
+  "title": "EnterpriseDataFlow.payments.events.v1",
+  "type": "object",
+  "$id": "https://enterprisedataflow.local/schemas/payments.events.v1.json"
+}

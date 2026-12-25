@@ -1,0 +1,26 @@
+{
+  "event_date": "20261214",
+  "event_timestamp": 1797244200000000,
+  "event_name": "add_to_cart",
+  "event_bundle_sequence_id": 42,
+  "user_pseudo_id": "1092837465.1797244000",
+  "user_id": "900101",
+  "event_params": [
+    {
+      "key": "ga_session_id",
+      "value": {"int_value": 1797244000}
+    },
+    {
+      "key": "currency",
+      "value": {"string_value": "INR"}
+    }
+  ],
+  "items": [
+    {
+      "item_id": "880011",
+      "item_name": "Wireless Headphones",
+      "price": 4999.0,
+      "quantity": 1
+    }
+  ]
+}

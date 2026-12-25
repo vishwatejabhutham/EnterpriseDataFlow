@@ -1,0 +1,27 @@
+{
+  "id": 5849123401,
+  "name": "#1001",
+  "email": "asha.patel@example.com",
+  "created_at": "2026-12-14T10:29:45+05:30",
+  "updated_at": "2026-12-14T10:30:00+05:30",
+  "cancelled_at": null,
+  "currency": "INR",
+  "total_price": "4999.00",
+  "financial_status": "paid",
+  "fulfillment_status": null,
+  "customer": {
+    "id": 900101,
+    "email": "asha.patel@example.com",
+    "first_name": "Asha",
+    "last_name": "Patel"
+  },
+  "line_items": [
+    {
+      "id": 771001,
+      "product_id": 880011,
+      "title": "Wireless Headphones",
+      "quantity": 1,
+      "price": "4999.00"
+    }
+  ]
+}

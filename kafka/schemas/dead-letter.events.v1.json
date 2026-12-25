@@ -1,0 +1,44 @@
+{
+  "additionalProperties": false,
+  "description": "Contract for `dead-letter.events` capturing rejected messages and diagnostics.",
+  "properties": {
+    "original_event_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Original Event Id"
+    },
+    "source_topic": {
+      "minLength": 1,
+      "title": "Source Topic",
+      "type": "string"
+    },
+    "failure_reason": {
+      "minLength": 1,
+      "title": "Failure Reason",
+      "type": "string"
+    },
+    "failed_at": {
+      "format": "date-time",
+      "title": "Failed At",
+      "type": "string"
+    },
+    "raw_payload": {
+      "title": "Raw Payload"
+    }
+  },
+  "required": [
+    "source_topic",
+    "failure_reason",
+    "raw_payload"
+  ],
+  "title": "DeadLetterEvent",
+  "type": "object",
+  "$id": "https://enterprisedataflow.local/schemas/dead-letter.events.v1.json"
+}

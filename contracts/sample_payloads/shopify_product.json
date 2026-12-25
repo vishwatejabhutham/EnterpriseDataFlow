@@ -1,0 +1,22 @@
+{
+  "id": 880011,
+  "title": "Wireless Headphones",
+  "product_type": "Electronics",
+  "status": "active",
+  "created_at": "2026-12-01T09:00:00Z",
+  "updated_at": "2026-12-14T08:15:00Z",
+  "variants": [
+    {
+      "id": 440011,
+      "sku": "WH-BLK-01",
+      "price": "4999.00",
+      "inventory_quantity": 25
+    },
+    {
+      "id": 440012,
+      "sku": "WH-SLV-01",
+      "price": "5199.00",
+      "inventory_quantity": 15
+    }
+  ]
+}

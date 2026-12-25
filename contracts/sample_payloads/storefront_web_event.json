@@ -1,0 +1,14 @@
+{
+  "event_id": "evt-sf-web-1001",
+  "event_type": "SEARCH_PERFORMED",
+  "event_timestamp": "2026-12-14T10:28:00Z",
+  "source": "storefront",
+  "schema_version": "1.0",
+  "entity_id": "sess-sf-99",
+  "payload": {
+    "session_id": "sess-sf-99",
+    "anonymous_id": "anon-sf-501",
+    "page_url": "/search?q=headphones",
+    "search_query": "headphones"
+  }
+}
