@@ -78,7 +78,7 @@ See [Environment Setup Guide](docs/setup/environment_setup.md) for tool installa
 - [x] **Phase 0**: Requirements, repository, local environment, ADR
 - [x] **Phase 1**: Source access and data contracts (Shopify, Stripe, GA4, clickstream)
 - [x] **Phase 2**: Python API batch ingestion (Shopify & Stripe)
-- [ ] **Phase 3**: FastAPI webhook receiver
+- [x] **Phase 3**: FastAPI webhook receiver
 - [ ] **Phase 4**: Kafka and Schema Registry
 - [ ] **Phase 5**: Custom clickstream producer
 - [ ] **Phase 6**: PySpark batch and streaming
