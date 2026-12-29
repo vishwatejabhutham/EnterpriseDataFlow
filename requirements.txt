@@ -3,6 +3,10 @@ python-dotenv==1.0.1
 pydantic==2.9.2
 pyyaml==6.0.2
 requests==2.32.3
+jsonschema==4.23.0
+
+# Kafka & Schema Registry (Phase 4)
+confluent-kafka==2.6.1
 
 # Webhook receiver & API testing (Phase 3)
 fastapi==0.115.5

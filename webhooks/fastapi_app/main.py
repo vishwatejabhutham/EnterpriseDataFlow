@@ -21,6 +21,7 @@ from ingestion.common.logging import get_logger
 from webhooks.fastapi_app.publisher import (
     EventPublisher,
     JsonlSpoolPublisher,
+    KafkaEventPublisher,
     WebhookIdempotencyStore,
 )
 from webhooks.fastapi_app.security import verify_shopify_hmac, verify_stripe_signature
@@ -63,7 +64,15 @@ def create_app(
         ).strip(),
         stripe_secret=os.environ.get("STRIPE_WEBHOOK_SECRET", "").strip(),
     )
-    pub = publisher or JsonlSpoolPublisher()
+    if publisher is not None:
+        pub = publisher
+    elif os.environ.get("EVENT_PUBLISHER", "spool").strip().lower() == "kafka":
+        pub = KafkaEventPublisher(
+            bootstrap_servers=os.environ.get("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"),
+            dlq_topic=os.environ.get("KAFKA_TOPIC_DLQ", "dead-letter.events"),
+        )
+    else:
+        pub = JsonlSpoolPublisher()
     dedup = idempotency_store or WebhookIdempotencyStore()
     logger = get_logger("webhooks.fastapi_app")
 

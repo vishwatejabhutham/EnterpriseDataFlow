@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from contracts.events import DeadLetterEvent
+from kafka.producers.event_producer import ContractKafkaProducer
 
 
 class EventPublisher(Protocol):
@@ -16,6 +17,30 @@ class EventPublisher(Protocol):
     def publish(self, topic: str, key: str, value: dict[str, Any]) -> None: ...
 
     def publish_dlq(self, dlq_event: DeadLetterEvent) -> None: ...
+
+
+class KafkaEventPublisher:
+    """Publishes validated webhook events and DLQ diagnostics directly to Kafka."""
+
+    def __init__(
+        self,
+        bootstrap_servers: str = "localhost:9092",
+        *,
+        dlq_topic: str = "dead-letter.events",
+        producer: ContractKafkaProducer | None = None,
+    ) -> None:
+        self._producer = producer or ContractKafkaProducer(
+            bootstrap_servers=bootstrap_servers,
+            dlq_topic=dlq_topic,
+        )
+
+    def publish(self, topic: str, key: str, value: dict[str, Any]) -> None:
+        self._producer.publish_event(topic, value)
+        self._producer.flush()
+
+    def publish_dlq(self, dlq_event: DeadLetterEvent) -> None:
+        self._producer.publish_dlq(dlq_event)
+        self._producer.flush()
 
 
 class JsonlSpoolPublisher:
