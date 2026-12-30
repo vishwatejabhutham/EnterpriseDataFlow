@@ -80,7 +80,7 @@ See [Environment Setup Guide](docs/setup/environment_setup.md) for tool installa
 - [x] **Phase 2**: Python API batch ingestion (Shopify & Stripe)
 - [x] **Phase 3**: FastAPI webhook receiver
 - [x] **Phase 4**: Kafka and Schema Registry
-- [ ] **Phase 5**: Custom clickstream producer
+- [x] **Phase 5**: Custom clickstream producer
 - [ ] **Phase 6**: PySpark batch and streaming
 - [ ] **Phase 7**: Azure ADLS and Databricks
 - [ ] **Phase 8**: Bronze / Silver / Gold Medallion layers

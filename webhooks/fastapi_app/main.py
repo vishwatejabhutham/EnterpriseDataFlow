@@ -10,10 +10,11 @@ from typing import Any
 from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException, Request, status
 
-from contracts.events import DeadLetterEvent
+from contracts.events import CartEventType, DeadLetterEvent, WebEventType
 from contracts.mappers import (
     map_shopify_order_to_envelope,
     map_shopify_product_to_envelope,
+    map_storefront_event_to_envelope,
     map_stripe_payment_intent_to_envelope,
     map_stripe_refund_to_envelope,
 )
@@ -218,6 +219,51 @@ def create_app(
             extra={"topic": "payments.events", "event_id": envelope.event_id},
         )
         return {"status": "accepted", "topic": "payments.events", "event_id": envelope.event_id}
+
+    @application.post("/events/clickstream", status_code=status.HTTP_202_ACCEPTED)
+    async def receive_clickstream_event(request: Request) -> dict[str, Any]:
+        raw_body = await request.body()
+        try:
+            body = json.loads(raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid JSON payload: {exc}") from exc
+
+        if not isinstance(body, dict):
+            raise HTTPException(status_code=400, detail="Payload must be a JSON object")
+
+        event_type = str(body.get("event_type") or "")
+        topic = body.get("topic")
+        if not topic:
+            if event_type in {e.value for e in CartEventType}:
+                topic = "cart.events"
+            elif event_type in {e.value for e in WebEventType}:
+                topic = "web.events"
+            else:
+                topic = "web.events"
+
+        event_id = str(body.get("event_id") or "")
+        if event_id and dedup.contains(event_id):
+            return {"status": "duplicate", "event_id": event_id}
+
+        candidate = {k: v for k, v in body.items() if k != "topic"}
+        try:
+            envelope = map_storefront_event_to_envelope(topic, candidate)
+        except Exception as exc:
+            dlq = DeadLetterEvent(
+                original_event_id=event_id or None,
+                source_topic=str(topic),
+                failure_reason=str(exc),
+                raw_payload=body,
+            )
+            pub.publish_dlq(dlq)
+            if event_id:
+                dedup.mark_seen(event_id)
+            return {"status": "dead_lettered", "topic": str(topic), "event_id": event_id}
+
+        pub.publish(topic, envelope.entity_id, envelope.model_dump(mode="json"))
+        if event_id:
+            dedup.mark_seen(event_id)
+        return {"status": "accepted", "topic": topic, "event_id": envelope.event_id}
 
     return application
 
